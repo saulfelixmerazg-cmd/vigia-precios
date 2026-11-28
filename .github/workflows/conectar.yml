@@ -1,0 +1,29 @@
+name: Conectar Mercado Libre
+on:
+  workflow_dispatch:
+    inputs:
+      codigo:
+        description: "Código TG-... que aparece en el tablero después de autorizar"
+        required: true
+permissions:
+  contents: write
+jobs:
+  conectar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/autorizar.mjs
+        env:
+          ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
+          ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+          TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
+          CODIGO: ${{ inputs.codigo }}
+          REDIRECT_URI: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+      - run: |
+          git config user.name "vigia-bot"
+          git config user.email "vigia-bot@users.noreply.github.com"
+          git add data-privada
+          git commit -m "Conectar Mercado Libre"
+          git push

@@ -1,0 +1,12 @@
+{
+  "nombre": "Nombre del cliente",
+  "correo": "cliente@ejemplo.com",
+  "slug": "cliente-cambia-esto-k3x9q2",
+  "activo": true,
+  "cambio_minimo_pct": 1,
+  "productos": [
+    { "url": "https://articulo.mercadolibre.com.mx/MLM-1234567890-ejemplo-_JM", "grupo": "Playera Alo negra", "propio": true },
+    { "url": "https://articulo.mercadolibre.com.mx/MLM-2222222222-competidor-_JM", "grupo": "Playera Alo negra" },
+    { "url": "https://articulo.mercadolibre.com.mx/MLM-3333333333-otro-_JM", "grupo": "Playera Alo negra", "precio_objetivo": 1500 }
+  ]
+}

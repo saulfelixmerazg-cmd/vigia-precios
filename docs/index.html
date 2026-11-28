@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Vigía de Precios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Tablero del cliente: franja marino con resumen, avisos, rejilla de tarjetas y comparación por grupo */
+:root{
+  --navy:#14213d; --navy-2:#1f3160; --tag:#ffc533; --tag-ink:#1a1405;
+  --bg:#f3f5f9; --card:#ffffff; --sunk:#e9edf4; --fg:#121a2b; --muted:#5a6479; --line:#d9dfea;
+  --down:#127a4a; --up:#c0392b; --warn:#a86a00; --info:#2356a8;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--navy:#0c1427;--navy-2:#16224a;--tag:#ffc533;--tag-ink:#1a1405;--bg:#0b1020;--card:#131a2e;--sunk:#1a2340;--fg:#e6eaf3;--muted:#98a2ba;--line:#26304d;--down:#4fd39a;--up:#ff8a7a;--warn:#ffc04d;--info:#8fb4ff;color-scheme:dark}}
+:root[data-theme="dark"]{--navy:#0c1427;--navy-2:#16224a;--tag:#ffc533;--tag-ink:#1a1405;--bg:#0b1020;--card:#131a2e;--sunk:#1a2340;--fg:#e6eaf3;--muted:#98a2ba;--line:#26304d;--down:#4fd39a;--up:#ff8a7a;--warn:#ffc04d;--info:#8fb4ff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.45}
+.in{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--navy);color:#fff;padding-block:calc(env(safe-area-inset-top,0px) + 22px) 22px}
+header .in{display:grid;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{background:var(--tag);color:var(--tag-ink);font-family:var(--display);font-weight:700;padding:4px 10px 4px 14px;border-radius:4px 14px 14px 4px;position:relative}
+.logo::before{content:"";position:absolute;left:5px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--navy)}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+header h1{font-size:1.45rem}
+header small{color:#c7cfe4}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.kpi{background:var(--navy-2);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font-family:var(--display);font-size:1.5rem;font-variant-numeric:tabular-nums}
+.kpi span{color:#c7cfe4;font-size:.8rem}
+main .in{display:grid;gap:18px;padding-block:20px 56px}
+.banner{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--tag);border-radius:10px;padding:12px 16px;display:grid;gap:6px}
+.banner ul{margin:0;padding-left:18px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{font:inherit;border:none;background:none;padding:10px 12px;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--fg);font-weight:600;border-bottom-color:var(--tag)}
+.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+@media (max-width:640px){.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}}
+input,select,button{font:inherit;font-size:.9rem}
+input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);min-width:0}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--navy-2)}
+.btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+:focus-visible{outline:2px solid var(--tag);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;min-width:0}
+.card.mine{border:2px solid var(--tag)}
+.thumb{aspect-ratio:4/3;background:#fff;display:grid;place-items:center;position:relative;max-width:100%}
+.thumb img{max-width:80%;max-height:90%;object-fit:contain}
+.thumb .no{color:#8a93a8;font-size:.8rem}
+.ribbon{position:absolute;top:10px;left:10px;background:var(--tag);color:var(--tag-ink);font-weight:700;font-size:.72rem;padding:3px 8px;border-radius:4px}
+.body{padding:12px 14px;display:grid;gap:8px;align-content:start;min-width:0}
+.name{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.sub{color:var(--muted);font-size:.8rem}
+.price{font-family:var(--display);font-size:1.5rem;font-variant-numeric:tabular-nums;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.price s{font-family:var(--body);font-size:.85rem;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.pill.wrap{white-space:normal;border-radius:8px}
+.p-down{color:var(--down)}.p-up{color:var(--up)}.p-warn{color:var(--warn)}.p-info{color:var(--info)}.p-muted{color:var(--muted)}
+.spark{width:100%;height:42px;display:block}
+.small{font-size:.78rem;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:.87rem}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.73rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.mine td{background:color-mix(in srgb,var(--tag) 14%,transparent)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);padding:18px;width:min(760px,calc(100vw - 24px))}
+dialog::backdrop{background:rgba(8,12,24,.55)}
+.chart{background:var(--sunk);border-radius:10px;padding:8px;overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:420px;height:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stat{background:var(--sunk);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font-family:var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:.75rem;color:var(--muted)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--muted)}
+footer{color:var(--muted);font-size:.78rem}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="brand"><span class="logo">Vigía de Precios</span><small id="who">Cargando…</small></div>
+  <h1 id="title">Tus competidores en Mercado Libre</h1>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<main><div class="in">
+  <div id="alerts"></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-v="cards">Productos</button>
+    <button role="tab" aria-selected="false" data-v="cmp">Comparar contra mi precio</button>
+  </nav>
+  <section id="v-cards">
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Buscar producto" aria-label="Buscar producto">
+      <select id="fg" aria-label="Filtrar por grupo"><option value="">Todos los grupos</option></select>
+      <select id="so" aria-label="Ordenar">
+        <option value="grupo">Por grupo</option><option value="asc">Precio: menor a mayor</option><option value="desc">Precio: mayor a menor</option><option value="chg">Cambio más reciente</option>
+      </select>
+    </div>
+    <div class="grid" id="cards" style="margin-top:14px"></div>
+  </section>
+  <section id="v-cmp" hidden></section>
+  <footer id="foot"></footer>
+</div></main>
+
+<dialog id="dlg" aria-labelledby="dTitle"></dialog>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safe = u => typeof u === "string" && /^https:\/\//i.test(u) ? u : "";
+const money = (v, c = "MXN") => v === null || v === undefined ? "sin dato" : new Intl.NumberFormat("es-MX", { style: "currency", currency: c || "MXN", maximumFractionDigits: v % 1 ? 2 : 0 }).format(v);
+const fdate = t => new Date(t).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const DAY = 864e5;
+let data = null, view = "cards", range = 30;
+
+const qs = new URLSearchParams(location.search);
+const mlCode = qs.get("code");
+if (mlCode && /^TG-[\w-]+$/.test(mlCode)) {
+  $("#who").textContent = ""; $("#title").textContent = "Mercado Libre autorizó la app";
+  document.querySelector("main .in").innerHTML = `<div class="banner"><h3>Copia este código</h3><p style="margin:0">Pégalo en GitHub: Actions → Conectar Mercado Libre → Run workflow. Sirve una sola vez y caduca en unos 10 minutos.</p><input readonly value="${esc(mlCode)}" style="font-family:monospace;width:100%" onclick="this.select()" aria-label="Código de autorización"></div>`;
+  return;
+}
+const slug = qs.get("c") || "";
+if (!/^[a-z0-9-]{8,}$/.test(slug)) { $("#who").textContent = ""; $("#cards").innerHTML = `<div class="empty">Este enlace no es válido. Pide tu enlace personal a quien te dio el servicio.</div>`; return; }
+
+function prods() { return Object.values(data.productos || {}); }
+function last2(p) { const h = (p.history || []).filter(x => x.price !== null && x.price !== undefined); return [h[h.length - 2] || null, h[h.length - 1] || null, h]; }
+function chg(p) { const [a, b] = last2(p); return a && b && a.price ? (b.price - a.price) / a.price * 100 : null; }
+function stale(p) { return !p.current || Date.now() - p.current.checkedAt > 2 * DAY; }
+function mineOf(p) { return p.grupo ? prods().find(x => x.propio && x.grupo === p.grupo) : null; }
+
+function spark(p) {
+  const h = (p.history || []).filter(x => x.price !== null).slice(-30); if (h.length < 2) return "";
+  const W = 240, H = 42, ps = h.map(x => x.price), lo = Math.min(...ps), hi = Math.max(...ps) || 1, sp = hi - lo || 1;
+  const pts = h.map((x, k) => [k / (h.length - 1) * (W - 6) + 3, H - 5 - (x.price - lo) / sp * (H - 10)]);
+  const d = pts.map((q, k) => (k ? "L" : "M") + q[0].toFixed(1) + "," + q[1].toFixed(1)).join("");
+  const e = pts[pts.length - 1];
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${d}L${e[0]},${H}L3,${H}Z" fill="var(--info)" fill-opacity=".1"/><path d="${d}" fill="none" stroke="var(--info)" stroke-width="2"/><circle cx="${e[0]}" cy="${e[1]}" r="3.5" fill="var(--card)" stroke="var(--info)" stroke-width="2"/></svg>`;
+}
+
+function pills(p) {
+  const c = p.current, out = [];
+  if (p.error) out.push(`<span class="pill p-up wrap">! ${esc(p.error)}</span>`);
+  if (!c) return out.join("");
+  out.push(c.available ? `<span class="pill p-down">✓ Con existencias</span>` : `<span class="pill p-up">✕ Agotado o pausado</span>`);
+  const x = chg(p); if (x !== null && Math.abs(x) >= .5) out.push(x < 0 ? `<span class="pill p-down">▼ bajó ${Math.abs(x).toFixed(1)}%</span>` : `<span class="pill p-up">▲ subió ${x.toFixed(1)}%</span>`);
+  if (c.freeShipping === true) out.push(`<span class="pill p-info">Envío gratis</span>`);
+  if (stale(p)) out.push(`<span class="pill p-warn">⏱ Sin revisar en 48 h</span>`);
+  const m = mineOf(p);
+  if (!p.propio && m && m.current && c.price !== null) out.push(c.price < m.current.price ? `<span class="pill p-up">Más barato que tú por ${esc(money(m.current.price - c.price, c.currency))}</span>` : `<span class="pill p-down">Tú estás más barato</span>`);
+  return out.join("");
+}
+
+function card(p) {
+  const c = p.current || {}, img = safe(c.thumbnail);
+  return `<article class="card${p.propio ? " mine" : ""}">
+    <div class="thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="no">Sin imagen</span>`}${p.propio ? `<span class="ribbon">TU PUBLICACIÓN</span>` : ""}</div>
+    <div class="body">
+      <div><div class="name">${esc(p.nombre || c.title || "Publicación")}</div><div class="sub">${p.grupo ? esc(p.grupo) + " · " : ""}${p.id ? esc(p.id) : ""}</div></div>
+      <div class="price">${esc(money(c.price, c.currency))}${c.listPrice ? ` <s title="Precio anterior que muestra Mercado Libre">${esc(money(c.listPrice, c.currency))}</s>` : ""}</div>
+      ${c.listPrice ? `<div class="small">Tachado: precio anterior que muestra Mercado Libre.</div>` : ""}
+      <div class="meta">${pills(p)}</div>
+      ${spark(p)}
+      <div class="small">Revisado ${c.checkedAt ? esc(fdate(c.checkedAt)) : "nunca"}${c.sold !== null && c.sold !== undefined ? ` · ${esc(c.sold)} vendidos según ML` : ""}</div>
+      <div class="row"><button class="btn" data-d="${esc(p.key)}">Ver historial</button>${safe(c.permalink || p.url) ? `<a class="btn" href="${esc(safe(c.permalink || p.url))}" target="_blank" rel="noopener">Abrir en ML ↗</a>` : ""}</div>
+    </div></article>`;
+}
+
+function render() {
+  const ps = prods();
+  $("#who").textContent = data.cliente ? "Tablero de " + data.cliente : "";
+  const ok = ps.filter(p => p.current), drops = ps.filter(p => (chg(p) || 0) < -0.5).length, beat = ps.filter(p => { const m = mineOf(p); return !p.propio && m && m.current && p.current && p.current.available && p.current.price < m.current.price; }).length;
+  $("#kpis").innerHTML = [[ps.length, "publicaciones vigiladas"], [drops, "bajaron en la última revisión"], [beat, "competidores más baratos que tú"], [data.actualizado ? fdate(data.actualizado) : "—", "última revisión automática"]]
+    .map(([b, s]) => `<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+  const al = data.ultimas_alertas;
+  $("#alerts").innerHTML = al && al.lista && al.lista.length ? `<div class="banner" role="status"><h3>Avisos del ${esc(fdate(al.t))}</h3><ul>${al.lista.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "";
+  const groups = [...new Set(ps.map(p => p.grupo).filter(Boolean))].sort();
+  const fgv = $("#fg").value;
+  $("#fg").innerHTML = `<option value="">Todos los grupos</option>` + groups.map(g => `<option ${g === fgv ? "selected" : ""}>${esc(g)}</option>`).join("");
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === view)));
+  $("#v-cards").hidden = view !== "cards"; $("#v-cmp").hidden = view !== "cmp";
+  if (view === "cards") {
+    const q = $("#q").value.trim().toLowerCase(), g = $("#fg").value, so = $("#so").value, pr = p => p.current?.price ?? Infinity;
+    let arr = ps.filter(p => (!q || (p.nombre + " " + (p.current?.title || "")).toLowerCase().includes(q)) && (!g || p.grupo === g));
+    const s = { grupo: (a, b) => (a.grupo || "").localeCompare(b.grupo || "") || (b.propio - a.propio) || pr(a) - pr(b), asc: (a, b) => pr(a) - pr(b), desc: (a, b) => pr(b) - pr(a), chg: (a, b) => Math.abs(chg(b) || 0) - Math.abs(chg(a) || 0) };
+    arr.sort(s[so]);
+    $("#cards").innerHTML = arr.length ? arr.map(card).join("") : `<div class="empty">No hay publicaciones con ese filtro.</div>`;
+  } else renderCmp(groups);
+  $("#foot").textContent = `Datos de la API oficial de Mercado Libre. Se revisan de forma automática ${data.frecuencia === "diaria" ? "una vez al día" : data.frecuencia}. Un precio tachado es el que muestra Mercado Libre; las bajadas se calculan con el historial guardado aquí.`;
+}
+
+function renderCmp(groups) {
+  if (!groups.length) { $("#v-cmp").innerHTML = `<div class="empty">Todavía no hay grupos. Cada grupo junta tu publicación y las de tus competidores del mismo producto.</div>`; return; }
+  $("#v-cmp").innerHTML = groups.map(g => {
+    const rows = prods().filter(p => p.grupo === g).sort((a, b) => (a.current?.price ?? Infinity) - (b.current?.price ?? Infinity));
+    const mine = rows.find(p => p.propio), best = rows.find(p => p.current?.available);
+    const pos = mine && mine.current ? rows.filter(p => p.current?.available && p.current.price < mine.current.price).length + 1 : null;
+    return `<div style="display:grid;gap:8px"><h2>${esc(g)}</h2>${pos ? `<p class="small" style="margin:0">Tu publicación está en el lugar <b>${pos}</b> de ${rows.filter(p => p.current?.available).length} por precio entre las que tienen existencias.</p>` : `<p class="small" style="margin:0">Este grupo no tiene una publicación marcada como tuya.</p>`}
+    <div class="tbl"><table><thead><tr><th>Publicación</th><th>Precio</th><th>Envío</th><th>Existencias</th><th>Cambio</th><th>Revisado</th></tr></thead><tbody>
+    ${rows.map(p => { const c = p.current || {}, x = chg(p); return `<tr class="${p.propio ? "mine" : ""}"><td><b>${p.propio ? "Tú · " : ""}${esc(p.nombre || c.title)}</b>${best === p ? ` <span class="pill p-down">Más barato</span>` : ""}<div class="small">${esc(p.id || "")}</div></td>
+      <td class="num">${esc(money(c.price, c.currency))}</td><td>${c.freeShipping === true ? "Gratis" : c.freeShipping === false ? "Con costo" : "Sin dato"}</td>
+      <td>${c.available ? "✓ Sí" : c.available === false ? "✕ No" : "?"}</td><td class="num">${x === null ? "—" : (x < 0 ? "▼ " : x > 0 ? "▲ " : "") + Math.abs(x).toFixed(1) + "%"}</td><td class="small">${c.checkedAt ? esc(fdate(c.checkedAt)) : "nunca"}</td></tr>`; }).join("")}
+    </tbody></table></div></div>`;
+  }).join("");
+}
+
+function chart(p) {
+  const from = range === "all" ? 0 : Date.now() - range * DAY;
+  const h = (p.history || []).filter(x => x.price !== null && x.t >= from);
+  if (h.length < 2) return `<p class="small" style="padding:16px">${h.length ? "Hay 1 revisión en este periodo. La gráfica aparece desde 2." : "Sin revisiones en este periodo."}</p>`;
+  const W = 640, H = 220, L = 70, R = 16, T = 14, B = 30, cur = p.current?.currency;
+  const ts = h.map(x => x.t), ps = h.map(x => x.price);
+  let lo = Math.min(...ps), hi = Math.max(...ps); if (lo === hi) { lo *= .95; hi *= 1.05; } const pad = (hi - lo) * .12; lo -= pad; hi += pad;
+  const t0 = Math.min(...ts), t1 = Math.max(...ts);
+  const X = t => L + (t - t0) / ((t1 - t0) || 1) * (W - L - R), Y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const d = h.map((x, k) => (k ? "L" : "M") + X(x.t).toFixed(1) + "," + Y(x.price).toFixed(1)).join("");
+  const ticks = [lo + pad, (lo + hi) / 2, hi - pad], e = h[h.length - 1], f = t => new Date(t).toLocaleDateString("es-MX", { day: "numeric", month: "short" });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Historial de ${esc(money(h[0].price, cur))} a ${esc(money(e.price, cur))}">
+    ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${esc(money(Math.round(v), cur))}</text>`).join("")}
+    <path d="${d}L${X(e.t)},${H - B}L${X(h[0].t)},${H - B}Z" fill="var(--info)" fill-opacity=".12"/><path d="${d}" fill="none" stroke="var(--info)" stroke-width="2.2"/>
+    ${h.map(x => `<circle cx="${X(x.t)}" cy="${Y(x.price)}" r="2.5" fill="var(--info)"><title>${esc(f(x.t))}: ${esc(money(x.price, cur))}</title></circle>`).join("")}
+    <circle cx="${X(e.t)}" cy="${Y(e.price)}" r="5" fill="var(--card)" stroke="var(--info)" stroke-width="2.5"/>
+    <text x="${L}" y="${H - 9}" font-size="11" fill="var(--muted)">${esc(f(h[0].t))}</text><text x="${W - R}" y="${H - 9}" font-size="11" fill="var(--muted)" text-anchor="end">${esc(f(e.t))}</text></svg>`;
+}
+function openD(key) {
+  const p = data.productos[key]; if (!p) return;
+  const ps = (p.history || []).filter(x => x.price !== null).map(x => x.price), cur = p.current?.currency;
+  const st = ps.length ? `<div class="stats"><div class="stat"><b>${esc(money(Math.min(...ps), cur))}</b><span>Más bajo registrado</span></div><div class="stat"><b>${esc(money(Math.max(...ps), cur))}</b><span>Más alto registrado</span></div><div class="stat"><b>${esc(money(Math.round(ps.reduce((a, b) => a + b, 0) / ps.length), cur))}</b><span>Promedio (${ps.length} revisiones)</span></div><div class="stat"><b>${ps.length > 1 ? ((ps.at(-1) - ps[0]) / ps[0] * 100).toFixed(1) + "%" : "—"}</b><span>Cambio desde la primera revisión</span></div></div>` : "";
+  $("#dlg").innerHTML = `<div style="display:grid;gap:14px"><div class="row" style="justify-content:space-between;align-items:start"><h2 id="dTitle">${esc(p.nombre || p.current?.title)}</h2><button class="btn" data-close aria-label="Cerrar">✕</button></div>
+    <div class="row" role="group" aria-label="Periodo">${[[7, "7 días"], [30, "30 días"], [90, "90 días"], ["all", "Todo"]].map(([v, l]) => `<button class="btn${range === v ? " on" : ""}" aria-pressed="${range === v}" data-r="${v}">${l}</button>`).join("")}</div>
+    <div class="chart">${chart(p)}</div>${st}</div>`;
+  $("#dlg").dataset.key = key;
+  if (!$("#dlg").open) $("#dlg").showModal();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.v) { view = b.dataset.v; render(); }
+  else if (b.dataset.d) openD(b.dataset.d);
+  else if (b.dataset.r) { range = b.dataset.r === "all" ? "all" : Number(b.dataset.r); openD($("#dlg").dataset.key); }
+  else if (b.hasAttribute("data-close")) $("#dlg").close();
+});
+["#q", "#fg", "#so"].forEach(s => $(s).addEventListener("input", render));
+
+fetch(`data/${slug}.json?v=${Date.now()}`, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(j => { data = j; render(); })
+  .catch(() => { $("#who").textContent = ""; $("#cards").innerHTML = `<div class="empty">Todavía no hay datos para este tablero. La primera revisión automática los genera.</div>`; });
+})();
+</script>
+</body>
+</html>

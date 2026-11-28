@@ -1,0 +1,11 @@
+{
+  "name": "vigia-precios",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "revisar": "node scripts/revisar.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "6.9.16"
+  }
+}

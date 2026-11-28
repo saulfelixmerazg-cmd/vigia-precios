@@ -1,0 +1,33 @@
+name: Revisar precios
+on:
+  schedule:
+    - cron: "0 14 * * *"   # 7:00 AM en Culiacán (UTC-7)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: { group: revisar, cancel-in-progress: false }
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-audit --no-fund
+      - name: Revisar precios y mandar avisos
+        run: node scripts/revisar.mjs
+        env:
+          ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
+          ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+          ML_REFRESH_TOKEN: ${{ secrets.ML_REFRESH_TOKEN }}
+          TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      - name: Guardar historial
+        run: |
+          git config user.name "vigia-bot"
+          git config user.email "vigia-bot@users.noreply.github.com"
+          git add docs/data data-privada || true
+          git diff --cached --quiet || git commit -m "Revisión de precios $(date -u +%F)"
+          git push
